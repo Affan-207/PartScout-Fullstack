@@ -1998,6 +1998,17 @@ int main(int argc, char* argv[]) {
             configuredAdminUsername = requestedAdminUsername;
         }
     }
+    // data/users.bin is not shipped, so create a missing admin account here.
+    const char* adminPassword = getenv("PARTSCOUT_ADMIN_PASSWORD");
+    if (adminPassword != nullptr && adminPassword[0] != '\0' &&
+        !configuredAdminUsername.empty() &&
+        !usernameExists(configuredAdminUsername)) {
+        string message;
+        if (!signUp(configuredAdminUsername, adminPassword, message)) {
+            cerr << "Could not create the admin account: " << message << '\n';
+            return 1;
+        }
+    }
     adminAccountAvailable = !configuredAdminUsername.empty() &&
                             usernameExists(configuredAdminUsername);
     if (!configuredAdminUsername.empty() && !adminAccountAvailable) {
