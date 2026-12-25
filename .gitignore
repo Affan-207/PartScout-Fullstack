@@ -1,0 +1,14 @@
+PartScoutServer.exe
+*.o
+*.out
+*.tmp
+*.bak
+*.backup
+*.old
+*.orig
+.env
+.env.*
+!.env.example
+data/users.bin
+data/builds.bin
+data/shares.bin

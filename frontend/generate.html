@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<!-- Part A (Muhammad) | commit step 7A | feat(frontend): home, browse, product, builder and generator pages -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build for my budget | PartScout</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header id="nav"></header>
+<main>
+<h1>Build for my budget</h1>
+<form class="panel" id="gen-form">
+  <div class="form-row">
+    <div><label for="g-budget">Budget (PKR)</label><input id="g-budget" type="number" min="40000" max="2000000" step="5000" value="250000" required></div>
+    <div><label for="g-use">I'll mostly use it for</label><select id="g-use"></select></div>
+    <div><label for="g-pri">What matters most</label><select id="g-pri"></select></div>
+  </div>
+  <label>Parts I already own (optional)</label>
+  <div class="form-row">
+    <div><select id="g-own-cat" aria-label="Category of a part you own"></select></div>
+    <div id="g-own-picker" style="flex: 2 1 260px"></div>
+  </div>
+  <div class="chips" id="g-owned"></div>
+  <p></p>
+  <button type="submit" class="btn-gold" id="g-go">Find my builds</button>
+</form>
+<div id="gen-results" aria-live="polite"></div>
+</main>
+<footer>PartScout is a CS234 student project (Group 18, ITU Lahore). Prices are read from each shop's own product page; confirm on the shop's site before you buy.</footer>
+<script src="js/api.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/generate.js"></script>
+</body>
+</html>

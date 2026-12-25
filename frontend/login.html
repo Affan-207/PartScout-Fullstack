@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<!-- Part B (Affan) | commit step 6B | feat(frontend): base styles, api wrapper, shared ui helpers, nav bar, login page, history chart -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Log in | PartScout</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header id="nav"></header>
+<main>
+<section class="panel auth-box">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" id="tab-login" aria-selected="true">Log in</button>
+    <button type="button" role="tab" id="tab-signup" aria-selected="false">Create account</button>
+  </div>
+  <form id="auth-form">
+    <div class="form-row"><div><label for="a-user">Username</label><input id="a-user" autocomplete="username" required minlength="3" maxlength="24"></div></div>
+    <div class="form-row"><div><label for="a-pass">Password</label><input id="a-pass" type="password" autocomplete="current-password" required minlength="6"></div></div>
+    <p class="small muted" id="a-hint" hidden>3-24 characters (a-z, 0-9, _) for the username. 6 to 64 characters for the password; very common passwords are refused.</p>
+    <button type="submit" class="btn-gold" id="a-go">Log in</button>
+  </form>
+</section>
+</main>
+<footer>PartScout is a CS234 student project (Group 18, ITU Lahore). Prices are read from each shop's own product page; confirm on the shop's site before you buy.</footer>
+<script src="js/api.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/login.js"></script>
+</body>
+</html>

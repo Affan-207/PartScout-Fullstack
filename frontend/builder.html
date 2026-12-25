@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<!-- Part A (Muhammad) | commit step 7A | feat(frontend): home, browse, product, builder and generator pages -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Builder | PartScout</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header id="nav"></header>
+<main>
+<h1>Builder</h1>
+<p class="muted">Pick a part for each slot. The checks on the right update as you go.</p>
+<div class="builder-grid">
+  <section class="panel" id="slots" aria-label="Build slots"></section>
+  <aside class="panel sticky" id="summary" aria-live="polite"></aside>
+</div>
+</main>
+<footer>PartScout is a CS234 student project (Group 18, ITU Lahore). Prices are read from each shop's own product page; confirm on the shop's site before you buy.</footer>
+<script src="js/api.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/builder.js"></script>
+</body>
+</html>
