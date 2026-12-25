@@ -91,5 +91,7 @@ storage.
 
 Evaluation account labels: `affan`, `affan2`, and admin `admin`. The local
 account database and passwords are intentionally excluded from Git and Docker.
-Provide a privately provisioned `data/users.bin` for pre-existing accounts and
-admin access; without an admin record, the backend disables admin endpoints.
+To create the admin account on a fresh install, set `PARTSCOUT_ADMIN_PASSWORD`;
+the server creates it at startup if it is missing (the username is `admin`, or
+`PARTSCOUT_ADMIN_USERNAME`). An existing account keeps its password. Without an
+admin record, the backend disables admin endpoints.
