@@ -2,7 +2,6 @@
 
 #include "models.h"
 
-#include <functional>
 #include <list>
 #include <queue>
 #include <stack>
@@ -143,124 +142,6 @@ struct CheaperOfferFirst {
 
 using CheapestOfferHeap = priority_queue<Offer, vector<Offer>, CheaperOfferFirst>;
 
-// Per-product chronological price history.
-using PriceHistory = list<PriceEvent>;
-
-// Category tree for browse and count operations.
-struct CategoryNode {
-    string name;
-    vector<CategoryNode*> children;
-    int productCount;
-
-    CategoryNode(const string& categoryName = "")
-        : name(categoryName), productCount(0) {}
-
-    ~CategoryNode() {
-        for (CategoryNode* child : children) {
-            delete child;
-        }
-    }
-
-    void preorder(function<void(const CategoryNode&)> visit) const;
-    void postorder(function<void(const CategoryNode&)> visit) const;
-};
-
-inline void CategoryNode::preorder(function<void(const CategoryNode&)> visit) const {
-    visit(*this);
-    for (CategoryNode* child : children) {
-        child->preorder(visit);
-    }
-}
-
-inline void CategoryNode::postorder(function<void(const CategoryNode&)> visit) const {
-    for (CategoryNode* child : children) {
-        child->postorder(visit);
-    }
-    visit(*this);
-}
-
-// BST ordered by Product.name.
-struct BSTNode {
-    Product product;
-    BSTNode* left;
-    BSTNode* right;
-
-    BSTNode(const Product& value)
-        : product(value), left(nullptr), right(nullptr) {}
-};
-
-class ProductBST {
-public:
-    ProductBST() : root(nullptr) {}
-
-    ~ProductBST() {
-        destroy(root);
-    }
-
-    void clear() {
-        destroy(root);
-        root = nullptr;
-    }
-
-    void insert(const Product& product) {
-        root = insert(root, product);
-    }
-
-    BSTNode* find(const string& name) const {
-        return find(root, name);
-    }
-
-    void inorder(function<void(const Product&)> visit) const {
-        inorder(root, visit);
-    }
-
-private:
-    BSTNode* root;
-
-    static void destroy(BSTNode* node) {
-        if (node == nullptr) {
-            return;
-        }
-        destroy(node->left);
-        destroy(node->right);
-        delete node;
-    }
-
-    static BSTNode* insert(BSTNode* node, const Product& product) {
-        if (node == nullptr) {
-            return new BSTNode(product);
-        }
-        if (product.name < node->product.name) {
-            node->left = insert(node->left, product);
-        } else if (product.name > node->product.name) {
-            node->right = insert(node->right, product);
-        }
-        return node;
-    }
-
-    static BSTNode* find(BSTNode* node, const string& name) {
-        if (node == nullptr) {
-            return nullptr;
-        }
-        if (name == node->product.name) {
-            return node;
-        }
-        if (name < node->product.name) {
-            return find(node->left, name);
-        }
-        return find(node->right, name);
-    }
-
-    static void inorder(BSTNode* node, function<void(const Product&)> visit) {
-        if (node == nullptr) {
-            return;
-        }
-        inorder(node->left, visit);
-        visit(node->product);
-        inorder(node->right, visit);
-    }
-};
-
 // AVL tree ordered by Offer.pricePKR for price-range queries.
 struct AVLNode {
     Offer offer;
@@ -399,10 +280,6 @@ public:
     explicit HashTable(size_t bucketCount = 101)
         : buckets(bucketCount) {}
 
-    size_t size() const {
-        return bucketCount;
-    }
-
     void put(const string& key, const T& value) {
         list<pair<string, T>>& bucket = buckets[indexFor(key)];
         for (pair<string, T>& entry : bucket) {
@@ -455,7 +332,6 @@ public:
 
 private:
     vector<list<pair<string, T>>> buckets;
-    size_t bucketCount = buckets.size();
 
     size_t indexFor(const string& key) const {
         size_t hash = 0;
@@ -465,84 +341,6 @@ private:
         return hash % buckets.size();
     }
 };
-
-// Unweighted adjacency list for BFS alternatives.
-using PartAdjacencyList = vector<vector<string>>;
-
-inline vector<string> bfsAlternatives(
-    const PartAdjacencyList& graph,
-    const vector<string>& nodeIDs,
-    const string& start,
-    size_t maximumResults = 3) {
-    vector<string> result;
-    vector<bool> visited(nodeIDs.size(), false);
-    size_t startIndex = nodeIDs.size();
-
-    for (size_t i = 0; i < nodeIDs.size(); ++i) {
-        if (nodeIDs[i] == start) {
-            startIndex = i;
-            break;
-        }
-    }
-    if (startIndex == nodeIDs.size()) {
-        return result;
-    }
-
-    queue<size_t> pending;
-    visited[startIndex] = true;
-    pending.push(startIndex);
-
-    while (!pending.empty() && result.size() < maximumResults) {
-        size_t current = pending.front();
-        pending.pop();
-
-        for (const string& neighborID : graph[current]) {
-            size_t neighborIndex = nodeIDs.size();
-            for (size_t i = 0; i < nodeIDs.size(); ++i) {
-                if (nodeIDs[i] == neighborID) {
-                    neighborIndex = i;
-                    break;
-                }
-            }
-            if (neighborIndex == nodeIDs.size() || visited[neighborIndex]) {
-                continue;
-            }
-            visited[neighborIndex] = true;
-            pending.push(neighborIndex);
-            if (neighborID != start) {
-                result.push_back(neighborID);
-                if (result.size() == maximumResults) {
-                    break;
-                }
-            }
-        }
-    }
-    return result;
-}
-
-// Generic recursive DFS backtracking primitive for category candidates.
-template <typename T, typename Complete, typename Reject>
-bool dfsBacktrack(const vector<vector<T>>& candidates,
-                  size_t categoryIndex,
-                  vector<T>& selection,
-                  Complete isComplete,
-                  Reject shouldReject) {
-    if (categoryIndex == candidates.size()) {
-        return isComplete(selection);
-    }
-
-    for (const T& candidate : candidates[categoryIndex]) {
-        selection.push_back(candidate);
-        if (!shouldReject(selection)) {
-            if (dfsBacktrack(candidates, categoryIndex + 1,
-                             selection, isComplete, shouldReject)) {
-                return true;
-            }
-        }
-        selection.pop_back();
-    }
-    return false;
-}
 
 // Bloom filter for weak-password warnings.
 class BloomFilter {

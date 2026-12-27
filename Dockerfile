@@ -31,7 +31,8 @@ WORKDIR /app
 COPY --from=builder /app/PartScoutServer /app/PartScoutServer
 COPY frontend/ /app/frontend/
 COPY entrypoint.sh /app/entrypoint.sh
-COPY data/*.bin /app/seed_data/
+COPY data/config.bin data/offers.bin data/prices.bin data/products.bin /app/seed_data/
+COPY data/users.bin /app/seed_data/users.bin
 COPY data/leaked_passwords.txt /app/seed_data/leaked_passwords.txt
 
 RUN chmod 755 /app/entrypoint.sh

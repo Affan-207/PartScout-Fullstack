@@ -8,11 +8,11 @@ build/
 *.backup
 *.old
 *.orig
+node_modules/
 PartScoutServer.exe
 backup/
 backups/
 **/backup/
 **/backups/
-data/users.bin
 data/builds.bin
 data/shares.bin

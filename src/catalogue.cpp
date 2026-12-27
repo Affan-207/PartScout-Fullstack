@@ -15,53 +15,20 @@ static vector<Offer> allOffers;
 static vector<PriceEvent> allHistory;
 
 static HashTable<int> productIndexTable(101);
-static ProductBST productNameIndex;
 static OfferAVL offerPriceIndex;
-static CategoryNode* categoryRoot = nullptr;
 static vector<vector<PriceEvent>> priceHistoryByProduct;
-
-static void clearCategoryIndex() {
-    delete categoryRoot;
-    categoryRoot = nullptr;
-}
-
-static void rebuildCategoryIndex() {
-    clearCategoryIndex();
-    categoryRoot = new CategoryNode("PartScout Catalogue");
-
-    for (const Product& product : allProducts) {
-        CategoryNode* categoryNode = nullptr;
-        for (CategoryNode* child : categoryRoot->children) {
-            if (child->name == product.category) {
-                categoryNode = child;
-                break;
-            }
-        }
-        if (categoryNode == nullptr) {
-            categoryNode = new CategoryNode(product.category);
-            categoryRoot->children.push_back(categoryNode);
-        }
-        categoryNode->productCount++;
-
-    }
-    categoryRoot->productCount = static_cast<int>(allProducts.size());
-}
 
 static void rebuildCatalogIndexes() {
     productIndexTable.clear();
-    productNameIndex.clear();
     offerPriceIndex.clear();
 
     for (size_t i = 0; i < allProducts.size(); ++i) {
         productIndexTable.put(allProducts[i].id, static_cast<int>(i));
-        productNameIndex.insert(allProducts[i]);
     }
 
     for (const Offer& offer : allOffers) {
         offerPriceIndex.insert(offer);
     }
-
-    rebuildCategoryIndex();
 
     priceHistoryByProduct.clear();
     priceHistoryByProduct.resize(allProducts.size());
@@ -378,18 +345,4 @@ bool appendPriceEvent(const PriceEvent& event) {
         return false;
     }
     return true;
-}
-
-void browseCategoryTreePreorder(
-    function<void(const CategoryNode&)> visit) {
-    if (categoryRoot != nullptr) {
-        categoryRoot->preorder(visit);
-    }
-}
-
-void browseCategoryTreePostorder(
-    function<void(const CategoryNode&)> visit) {
-    if (categoryRoot != nullptr) {
-        categoryRoot->postorder(visit);
-    }
 }
